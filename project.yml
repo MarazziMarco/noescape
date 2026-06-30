@@ -1,0 +1,58 @@
+name: NoEscape
+options:
+  bundleIdPrefix: com.marco
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  NoEscape:
+    type: application
+    platform: iOS
+    sources:
+      - path: NoEscape
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.marco.noescape
+        INFOPLIST_FILE: NoEscape/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: NoEscape/Resources/NoEscape.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - target: NoEscapeMonitor
+  NoEscapeMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: NoEscapeMonitor
+      - path: NoEscape/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.marco.noescape.monitor
+        INFOPLIST_FILE: NoEscapeMonitor/Info.plist
+        CODE_SIGN_ENTITLEMENTS: NoEscapeMonitor/NoEscapeMonitor.entitlements
+  NoEscapeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NoEscapeTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.marco.noescape.tests
+    dependencies:
+      - target: NoEscape
+schemes:
+  NoEscape:
+    build:
+      targets:
+        NoEscape: all
+        NoEscapeMonitor: all
+    test:
+      targets:
+        - NoEscapeTests
