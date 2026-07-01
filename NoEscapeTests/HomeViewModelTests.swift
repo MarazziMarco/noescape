@@ -49,11 +49,15 @@ final class HomeViewModelTests: XCTestCase {
         )
     }
 
+    private func makeVM(service: FakeTaskService, restrictions: FakeRestrictionManager = FakeRestrictionManager()) -> HomeViewModel {
+        HomeViewModel(service: service, restrictions: restrictions)
+    }
+
     // MARK: Initial state
 
     func test_initialState_isEmpty() {
         let service = FakeTaskService()
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         XCTAssertEqual(vm.tasks.count, 0)
         XCTAssertEqual(vm.completedCount, 0)
         XCTAssertEqual(vm.totalCount, 0)
@@ -65,7 +69,7 @@ final class HomeViewModelTests: XCTestCase {
     func test_load_populatesTasks() async throws {
         let service = FakeTaskService()
         service.storedTasks = [makeTask(title: "A"), makeTask(title: "B", isDone: true)]
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertEqual(vm.tasks.count, 2)
     }
@@ -73,7 +77,7 @@ final class HomeViewModelTests: XCTestCase {
     func test_load_setsErrorMessageOnFailure() {
         let service = FakeTaskService()
         service.shouldThrow = true
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertNotNil(vm.errorMessage)
     }
@@ -87,7 +91,7 @@ final class HomeViewModelTests: XCTestCase {
             makeTask(title: "Not Done"),
             makeTask(title: "Also Done", isDone: true)
         ]
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertEqual(vm.completedCount, 2)
         XCTAssertEqual(vm.totalCount, 3)
@@ -99,14 +103,14 @@ final class HomeViewModelTests: XCTestCase {
             makeTask(title: "Done", isDone: true),
             makeTask(title: "Not Done")
         ]
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertEqual(vm.progress, 0.5, accuracy: 0.001)
     }
 
     func test_progress_isZeroWhenNoTasks() {
         let service = FakeTaskService()
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertEqual(vm.progress, 0.0)
     }
@@ -117,7 +121,7 @@ final class HomeViewModelTests: XCTestCase {
             makeTask(title: "A", isDone: true),
             makeTask(title: "B", isDone: true)
         ]
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertEqual(vm.progress, 1.0, accuracy: 0.001)
     }
@@ -128,7 +132,7 @@ final class HomeViewModelTests: XCTestCase {
         let service = FakeTaskService()
         let task = makeTask(title: "Pending")
         service.storedTasks = [task]
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertFalse(vm.tasks[0].isDone)
 
@@ -141,7 +145,7 @@ final class HomeViewModelTests: XCTestCase {
         let service = FakeTaskService()
         let task = makeTask(title: "Completed", isDone: true)
         service.storedTasks = [task]
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertTrue(vm.tasks[0].isDone)
 
@@ -155,7 +159,7 @@ final class HomeViewModelTests: XCTestCase {
         let taskA = makeTask(title: "A")
         let taskB = makeTask(title: "B")
         service.storedTasks = [taskA, taskB]
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
         XCTAssertEqual(vm.progress, 0.0)
 
@@ -167,11 +171,61 @@ final class HomeViewModelTests: XCTestCase {
         let service = FakeTaskService()
         let task = makeTask(title: "Task")
         service.storedTasks = [task]
-        let vm = HomeViewModel(service: service)
+        let vm = makeVM(service: service)
         vm.load()
 
         service.shouldThrow = true
         vm.toggle(vm.tasks[0])
         XCTAssertNotNil(vm.errorMessage)
+    }
+
+    // MARK: Restriction sync
+
+    func test_load_syncsTrueWhenIncompleteTasks() {
+        let service = FakeTaskService()
+        service.storedTasks = [
+            makeTask(title: "Done", isDone: true),
+            makeTask(title: "Not Done")
+        ]
+        let restrictions = FakeRestrictionManager()
+        let vm = makeVM(service: service, restrictions: restrictions)
+        vm.load()
+        XCTAssertEqual(restrictions.lastSyncValue, true)
+    }
+
+    func test_toggle_lastTask_syncsFalse() {
+        let service = FakeTaskService()
+        let task = makeTask(title: "Last Task")
+        service.storedTasks = [task]
+        let restrictions = FakeRestrictionManager()
+        let vm = makeVM(service: service, restrictions: restrictions)
+        vm.load()
+        XCTAssertEqual(restrictions.lastSyncValue, true)
+
+        vm.toggle(vm.tasks[0])
+        XCTAssertEqual(restrictions.lastSyncValue, false)
+    }
+
+    func test_toggle_uncompletingTask_syncsTrueAgain() {
+        let service = FakeTaskService()
+        let task = makeTask(title: "Done Task", isDone: true)
+        service.storedTasks = [task]
+        let restrictions = FakeRestrictionManager()
+        let vm = makeVM(service: service, restrictions: restrictions)
+        vm.load()
+        // All done initially -> false
+        XCTAssertEqual(restrictions.lastSyncValue, false)
+
+        vm.toggle(vm.tasks[0])
+        XCTAssertEqual(restrictions.lastSyncValue, true)
+    }
+
+    func test_load_emptyTaskList_syncsFalse() {
+        let service = FakeTaskService()
+        service.storedTasks = []
+        let restrictions = FakeRestrictionManager()
+        let vm = makeVM(service: service, restrictions: restrictions)
+        vm.load()
+        XCTAssertEqual(restrictions.lastSyncValue, false)
     }
 }

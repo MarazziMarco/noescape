@@ -11,11 +11,13 @@ final class HomeViewModel {
     // MARK: - Dependencies
 
     private let service: TaskServicing
+    private let restrictions: RestrictionManaging
 
     // MARK: - Init
 
-    init(service: TaskServicing) {
+    init(service: TaskServicing, restrictions: RestrictionManaging) {
         self.service = service
+        self.restrictions = restrictions
     }
 
     // MARK: - Computed
@@ -42,6 +44,7 @@ final class HomeViewModel {
         } catch {
             errorMessage = error.localizedDescription
         }
+        syncRestrictions()
     }
 
     func toggle(_ task: TaskItem) {
@@ -53,5 +56,13 @@ final class HomeViewModel {
         } catch {
             errorMessage = error.localizedDescription
         }
+        syncRestrictions()
+    }
+
+    // MARK: - Private helpers
+
+    private func syncRestrictions() {
+        let hasIncomplete = tasks.contains { !$0.isDone }
+        restrictions.sync(hasIncompleteTasks: hasIncomplete)
     }
 }

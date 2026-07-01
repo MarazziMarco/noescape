@@ -9,8 +9,11 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
-        // S4 fills this; SelectionStore wired in once it exists.
-        // Re-apply restrictions from SelectionStore at the start of a new day.
+        let selectionStore = SelectionStore()
+        let selection = selectionStore.selection
+        store.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
+        store.shield.applicationCategories = selection.categoryTokens.isEmpty ? nil : .specific(selection.categoryTokens)
+        selectionStore.shouldBlock = true
     }
 
     override func intervalDidEnd(for activity: DeviceActivityName) {

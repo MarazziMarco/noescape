@@ -11,6 +11,7 @@ final class AppEnvironment {
     let gamification: GamificationServicing
     let restrictions: RestrictionManaging
     let familyControls: FamilyControlServicing
+    let scheduler: DeviceActivityScheduling
 
     init(context: ModelContext) {
         self.tasks = TaskService(context: context)
@@ -19,5 +20,6 @@ final class AppEnvironment {
         self.gamification = GamificationService()
         self.restrictions = RestrictionManager()
         self.familyControls = FamilyControlManager()
+        self.scheduler = DeviceActivityScheduler()
     }
 }

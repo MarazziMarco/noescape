@@ -93,7 +93,10 @@ struct HomeView: View {
                 onSaved: { vm.load() }
             )
         }
-        .onAppear { vm.load() }
+        .onAppear {
+            vm.load()
+            try? env.scheduler.startDailyMonitoring()
+        }
     }
 
     // MARK: - Task list
@@ -145,7 +148,7 @@ struct HomeView: View {
     // MARK: - Setup
 
     private func setupViewModel() {
-        let vm = HomeViewModel(service: env.tasks)
+        let vm = HomeViewModel(service: env.tasks, restrictions: env.restrictions)
         vm.load()
 
         // Seed sample tasks if today is empty
