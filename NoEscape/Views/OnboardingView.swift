@@ -8,7 +8,13 @@ struct OnboardingView: View {
     let onComplete: () -> Void
 
     var body: some View {
-        Group {
+        ZStack {
+            // Always-present background so the container is never empty:
+            // an empty container would not fire .onAppear and the view model
+            // would never be created, leaving the screen blank.
+            Color(uiColor: .systemBackground)
+                .ignoresSafeArea()
+
             if let vm = viewModel {
                 stepView(vm: vm)
                     .transition(.asymmetric(
