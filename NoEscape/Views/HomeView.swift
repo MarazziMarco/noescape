@@ -5,6 +5,7 @@ struct HomeView: View {
     @Environment(AppEnvironment.self) private var env
     @State private var viewModel: HomeViewModel?
     @State private var showAddSheet = false
+    @AppStorage("userName") private var userName = "Marco"
 
     // Greeting helpers
     private var greeting: String {
@@ -41,7 +42,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 20) {
                 // Header
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(greeting), Marco")
+                    Text("\(greeting), \(userName)")
                         .font(.largeTitle.bold())
                         .foregroundStyle(.primary)
                     Text(todayFormatted)
@@ -78,6 +79,12 @@ struct HomeView: View {
         }
         .navigationTitle("")
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                NavigationLink(destination: SettingsView()) {
+                    Image(systemName: "gearshape")
+                        .font(.title3)
+                }
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     showAddSheet = true
