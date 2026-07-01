@@ -88,7 +88,10 @@ struct HomeView: View {
             }
         }
         .sheet(isPresented: $showAddSheet) {
-            addSheet
+            TaskEditorView(
+                viewModel: TaskEditorViewModel(tasks: env.tasks),
+                onSaved: { vm.load() }
+            )
         }
         .onAppear { vm.load() }
     }
@@ -137,32 +140,6 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 60)
-    }
-
-    // MARK: - Add sheet placeholder
-
-    private var addSheet: some View {
-        NavigationStack {
-            VStack(spacing: 16) {
-                Image(systemName: "pencil.and.list.clipboard")
-                    .font(.system(size: 52))
-                    .foregroundStyle(.tint)
-                Text("Task editor coming soon")
-                    .font(.title2.bold())
-                Text("S3 will bring the full editor here.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .padding()
-            .navigationTitle("New Task")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showAddSheet = false }
-                }
-            }
-        }
-        .presentationDetents([.medium])
     }
 
     // MARK: - Setup
