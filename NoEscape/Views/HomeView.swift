@@ -60,6 +60,46 @@ struct HomeView: View {
                 )
                 .padding(.horizontal)
 
+                // Focus entry point — visible only when there are incomplete tasks
+                if vm.tasks.contains(where: { !$0.isDone }) {
+                    NavigationLink(destination: FocusView()) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "flame.fill")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [.yellow, .orange, .red],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                            Text("Focus")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        colors: [.orange.opacity(0.6), .red.opacity(0.3)],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    ),
+                                    lineWidth: 1
+                                )
+                        )
+                        .shadow(color: .orange.opacity(0.15), radius: 8, x: 0, y: 4)
+                    }
+                    .padding(.horizontal)
+                }
+
                 // Error banner (non-fatal)
                 if let msg = vm.errorMessage {
                     Text(msg)
