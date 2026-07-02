@@ -107,7 +107,7 @@ NoEscapeTests/              XCTest suite
 (`brew install xcodegen`).
 
 ```bash
-git clone https://github.com/marcomarazzi/noescape.git
+git clone https://github.com/MarazziMarco/noescape.git
 cd noescape
 xcodegen generate
 open NoEscape.xcodeproj
